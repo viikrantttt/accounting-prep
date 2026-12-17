@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Accounting Prep Tracker — Dec 17 to Jan 4</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Base font and smooth scrolling */
+    html {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      overscroll-behavior-y: none;
+    }
+
+    /* Hide scrollbar for horizontal tab bar on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom animated checkbox */
+    .task-checkbox:checked + .custom-check {
+      background-color: #10b981;
+      border-color: #10b981;
+    }
+    .task-checkbox:checked + .custom-check svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .custom-check svg {
+      opacity: 0;
+      transform: scale(0.6);
+      transition: all 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Subtle pulse highlight when jumping to today */
+    @keyframes todayPulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .today-highlight {
+      animation: todayPulse 1.4s ease-out 2;
+      border-color: #10b981 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16 antialiased">
+
+  <!-- Sticky Top Header with Overall Progress -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-xl mx-auto px-4 pt-3 pb-3">
+      <!-- Title row + Jump to Today button -->
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">
+            Accounting Prep Tracker
+          </h1>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Dec 17, 2026 &rarr; Jan 4, 2027 &bull; CapU BBA
+          </p>
+        </div>
+        <button
+          id="jumpToTodayBtn"
+          type="button"
+          class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white active:scale-95 transition-transform shadow-sm hover:bg-emerald-700"
+          aria-label="Jump to Today"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          Today
+        </button>
+      </div>
+
+      <!-- Overall Progress Bar -->
+      <div class="mt-3">
+        <div class="flex items-center justify-between text-xs font-medium mb-1.5">
+          <span id="progressText" class="text-slate-600">0 / 0 tasks done</span>
+          <span id="progressPercent" class="text-emerald-700 font-bold">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div
+            id="progressBar"
+            class="h-full bg-emerald-500 rounded-full transition-all duration-300 ease-out"
+            style="width: 0%"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" role="tablist" aria-label="Schedule filter">
+        <button type="button" data-filter="all" class="tab-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors bg-slate-900 text-white">
+          All Days
+        </button>
+        <button type="button" data-filter="week1" class="tab-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors bg-slate-100 text-slate-600 hover:bg-slate-200">
+          Week 1 (Dec 17–24)
+        </button>
+        <button type="button" data-filter="week2" class="tab-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors bg-slate-100 text-slate-600 hover:bg-slate-200">
+          Week 2 (Dec 25–Jan 3)
+        </button>
+        <button type="button" data-filter="start" class="tab-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors bg-slate-100 text-slate-600 hover:bg-slate-200">
+          Jan 4 (Start)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- iPhone Home Screen Tip Banner -->
+    <div id="tipBanner" class="flex items-start justify-between gap-3 rounded-2xl bg-sky-50 border border-sky-200/80 px-3.5 py-2.5 text-xs text-sky-900">
+      <div class="flex items-start gap-2.5 leading-relaxed">
+        <span class="mt-0.5 inline-flex shrink-0 items-center justify-center w-5 h-5 rounded-full bg-sky-100 text-sky-700 font-bold text-[11px]">i</span>
+        <p>
+          <strong>Tip:</strong> On iPhone Safari, tap <strong>Share &rarr; Add to Home Screen</strong> to use this like an app!
+        </p>
+      </div>
+      <button id="dismissTipBtn" type="button" class="shrink-0 text-sky-500 hover:text-sky-700 p-1 -mr-1" aria-label="Dismiss tip">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Day Cards List (Populated by JavaScript) -->
+    <div id="daysContainer" class="space-y-3.5"></div>
+
+    <!-- Footer Reset Section -->
+    <footer class="pt-4 pb-6 flex flex-col items-center justify-center gap-3 text-center">
+      <p class="text-[11px] text-slate-400">
+        All progress and notes are saved automatically on this device.
+      </p>
+      <button
+        id="resetOpenBtn"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-white border border-rose-200 hover:bg-rose-50 active:scale-95 transition"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        Reset Progress
+      </button>
+    </footer>
+  </main>
+
+  <!-- Custom Reset Confirmation Modal (No alert/confirm used) -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="w-full max-w-xs rounded-2xl bg-white p-5 shadow-xl border border-slate-200">
+      <h2 id="resetModalTitle" class="text-base font-bold text-slate-900">Reset all progress?</h2>
+      <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">
+        This will uncheck all completed tasks and clear all personal notes saved on this device.
+      </p>
+      <div class="mt-4 flex items-center gap-2">
+        <button
+          id="resetCancelBtn"
+          type="button"
+          class="flex-1 px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+        >
+          Cancel
+        </button>
+        <button
+          id="resetConfirmBtn"
+          type="button"
+          class="flex-1 px-3 py-2.5 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition"
+        >
+          Yes, Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div class="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-medium shadow-lg">
+      Message
+    </div>
+  </div>
+
+  <script>
+    // ==============================
+    // 1. SCHEDULE DATA (Dec 17, 2026 - Jan 4, 2027)
+    // ==============================
+    const SCHEDULE_DATA = [
+      {
+        id: '2026-12-17',
+        dateLabel: 'Dec 17, 2026 (Thu)',
+        title: 'Day 1: Accounting Basics',
+        week: 'week1',
+        badges: ['YouTube', 'Basics'],
+        tasks: [
+          { id: 'd1-t1', text: 'Watch "Accounting Basics in 10 Minutes" on YouTube' },
+          { id: 'd1-t2', text: 'Write down the 5 key terms: Assets, Liabilities, Income, Expenses, Debit & Credit' },
+          { id: 'd1-t3', text: 'Note: Focus on understanding what Debit/Credit means in simple terms' }
+        ]
+      },
+      {
+        id: '2026-12-18',
+        dateLabel: 'Dec 18, 2026 (Fri)',
+        title: 'Day 2: Core Excel Formulas',
+        week: 'week1',
+        badges: ['Excel', 'YouTube'],
+        tasks: [
+          { id: 'd2-t1', text: 'Practice SUM, IF, and basic spreadsheet formatting in Excel' },
+          { id: 'd2-t2', text: 'Learn VLOOKUP / XLOOKUP via a quick YouTube tutorial' },
+          { id: 'd2-t3', text: 'Build one simple monthly expense tracker sheet for practice' }
+        ]
+      },
+      {
+        id: '2026-12-19',
+        dateLabel: 'Dec 19, 2026 (Sat)',
+        title: 'Day 3: Excel Pivot Tables',
+        week: 'week1',
+        badges: ['Excel', 'YouTube'],
+        tasks: [
+          { id: 'd3-t1', text: 'Watch a 1-hour YouTube tutorial on Excel Pivot Tables' },
+          { id: 'd3-t2', text: 'Create one Pivot Table summarizing your sample expense sheet by category' }
+        ]
+      },
+      {
+        id: '2026-12-20',
+        dateLabel: 'Dec 20, 2026 (Sun)',
+        title: 'Day 4: QuickBooks Online Setup',
+        week: 'week1',
+        badges: ['QuickBooks'],
+        tasks: [
+          { id: 'd4-t1', text: 'Sign up for free QuickBooks Online Canada / ProAdvisor training (use CapU email if ready)' },
+          { id: 'd4-t2', text: 'Watch how to create an invoice (Accounts Receivable)' },
+          { id: 'd4-t3', text: 'Watch how to enter a vendor bill (Accounts Payable)' }
+        ]
+      },
+      {
+        id: '2026-12-21',
+        dateLabel: 'Dec 21, 2026 (Mon)',
+        title: 'Day 5: Bank Reconciliation & BC Taxes',
+        week: 'week1',
+        badges: ['QuickBooks', 'BC Tax'],
+        tasks: [
+          { id: 'd5-t1', text: 'Watch how to reconcile a bank account in QuickBooks Online' },
+          { id: 'd5-t2', text: 'Learn how to code BC GST (5%) and PST (7%) on invoices and bills' }
+        ]
+      },
+      {
+        id: '2026-12-22',
+        dateLabel: 'Dec 22, 2026 (Tue)',
+        title: 'Day 6: Update Your Resume',
+        week: 'week1',
+        badges: ['Resume'],
+        tasks: [
+          { id: 'd6-t1', text: 'Add availability at top: "Available: Full days Tue & Fri + weekends"' },
+          { id: 'd6-t2', text: 'Add Skills section: "Microsoft Excel (XLOOKUP, Pivot Tables) & QuickBooks Online (in progress)"' },
+          { id: 'd6-t3', text: 'Proofread and export resume as a clean PDF' }
+        ]
+      },
+      {
+        id: '2026-12-23',
+        dateLabel: 'Dec 23, 2026 (Wed)',
+        title: 'Day 7: Final Prep for Sister',
+        week: 'week1',
+        badges: ['Resume', 'Jobs'],
+        tasks: [
+          { id: 'd7-t1', text: 'Double-check contact info, Surrey location, and work availability on resume' },
+          { id: 'd7-t2', text: 'List target job titles: AP/AR Clerk, Junior Bookkeeper, Office Admin, Bank Teller' }
+        ]
+      },
+      {
+        id: '2026-12-24',
+        dateLabel: 'Dec 24, 2026 (Thu)',
+        title: 'Hand Off to Sister',
+        week: 'week1',
+        badges: ['Jobs', 'Review'],
+        tasks: [
+          { id: 'd8-t1', text: 'Send finished PDF resume & target job titles to your sister to begin applying' },
+          { id: 'd8-t2', text: 'Do a quick 20-minute review of Excel formulas & QBO basics' }
+        ]
+      },
+      {
+        id: '2026-12-25',
+        dateLabel: 'Dec 25, 2026 (Fri)',
+        title: 'Light Day / Rest',
+        week: 'week2',
+        badges: ['QuickBooks', 'Rest'],
+        tasks: [
+          { id: 'd9-t1', text: 'Optional: 30 mins of QuickBooks Online ProAdvisor videos (rest day otherwise)' }
+        ]
+      },
+      {
+        id: '2026-12-26',
+        dateLabel: 'Dec 26, 2026 (Sat)',
+        title: 'QuickBooks ProAdvisor Practice',
+        week: 'week2',
+        badges: ['QuickBooks'],
+        tasks: [
+          { id: 'd10-t1', text: '45 min QuickBooks Online ProAdvisor training' }
+        ]
+      },
+      {
+        id: '2026-12-27',
+        dateLabel: 'Dec 27, 2026 (Sun)',
+        title: 'QuickBooks ProAdvisor Practice',
+        week: 'week2',
+        badges: ['QuickBooks'],
+        tasks: [
+          { id: 'd11-t1', text: '45 min QuickBooks Online ProAdvisor training' }
+        ]
+      },
+      {
+        id: '2026-12-28',
+        dateLabel: 'Dec 28, 2026 (Mon)',
+        title: 'Interview Prep',
+        week: 'week2',
+        badges: ['Jobs'],
+        tasks: [
+          { id: 'd12-t1', text: 'Review common interview questions for AP/AR & Bank Teller roles' }
+        ]
+      },
+      {
+        id: '2026-12-29',
+        dateLabel: 'Dec 29, 2026 (Tue)',
+        title: 'QuickBooks Practice Test',
+        week: 'week2',
+        badges: ['QuickBooks'],
+        tasks: [
+          { id: 'd13-t1', text: '45 min QuickBooks Online ProAdvisor training + practice test' }
+        ]
+      },
+      {
+        id: '2026-12-30',
+        dateLabel: 'Dec 30, 2026 (Wed)',
+        title: 'Excel Skills Refresh',
+        week: 'week2',
+        badges: ['Excel'],
+        tasks: [
+          { id: 'd14-t1', text: 'Practice Excel XLOOKUP & Pivot Tables from scratch (30 min)' }
+        ]
+      },
+      {
+        id: '2026-12-31',
+        dateLabel: 'Dec 31, 2026 (Thu)',
+        title: 'Finish QBO Certificate',
+        week: 'week2',
+        badges: ['QuickBooks'],
+        tasks: [
+          { id: 'd15-t1', text: 'Complete final modules of QuickBooks Online ProAdvisor certificate' }
+        ]
+      },
+      {
+        id: '2027-01-01',
+        dateLabel: 'Jan 1, 2027 (Fri)',
+        title: 'Rest & New Year',
+        week: 'week2',
+        badges: ['Rest', 'CapU'],
+        tasks: [
+          { id: 'd16-t1', text: 'Rest & New Year — review CapU timetable (Mon/Wed/Thu classes)' }
+        ]
+      },
+      {
+        id: '2027-01-02',
+        dateLabel: 'Jan 2, 2027 (Sat)',
+        title: 'Organize for School',
+        week: 'week2',
+        badges: ['CapU'],
+        tasks: [
+          { id: 'd17-t1', text: 'Organize school supplies, laptop, and transit route to CapU' }
+        ]
+      },
+      {
+        id: '2027-01-03',
+        dateLabel: 'Jan 3, 2027 (Sun)',
+        title: 'Lock In Weekly Routine',
+        week: 'week2',
+        badges: ['CapU', 'Jobs'],
+        tasks: [
+          { id: 'd18-t1', text: 'Confirm weekly schedule: Classes Mon/Wed/Thu, Work Tue/Fri/Weekends' }
+        ]
+      },
+      {
+        id: '2027-01-04',
+        dateLabel: 'Jan 4, 2027 (Mon)',
+        title: 'First Day of Classes at CapU!',
+        week: 'start',
+        badges: ['CapU', 'Milestone'],
+        tasks: [
+          { id: 'd19-t1', text: 'Attend first day of BBA classes at Capilano University' },
+          { id: 'd19-t2', text: 'Check CapU Career Development Centre / student job board for co-op & campus roles' }
+        ]
+      }
+    ];
+
+    // Badge color styles
+    const BADGE_CLASSES = {
+      YouTube: 'bg-rose-50 text-rose-700 border-rose-200',
+      Excel: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      QuickBooks: 'bg-blue-50 text-blue-700 border-blue-200',
+      Resume: 'bg-violet-50 text-violet-700 border-violet-200',
+      Jobs: 'bg-amber-50 text-amber-800 border-amber-200',
+      'BC Tax': 'bg-cyan-50 text-cyan-800 border-cyan-200',
+      CapU: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+      Milestone: 'bg-emerald-600 text-white border-emerald-600',
+      Rest: 'bg-slate-100 text-slate-600 border-slate-200',
+      Review: 'bg-teal-50 text-teal-700 border-teal-200',
+      Basics: 'bg-slate-100 text-slate-700 border-slate-200'
+    };
+
+    // ==============================
+    // 2. STATE & LOCALSTORAGE
+    // ==============================
+    const STORAGE_KEY = 'capu_accounting_prep_v1';
+    const TIP_DISMISSED_KEY = 'capu_accounting_tip_dismissed';
+
+    let state = {
+      checked: {}, // { taskId: boolean }
+      notes: {}    // { dayId: string }
+    };
+    let currentFilter = 'all';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.checked = parsed.checked || {};
+          state.notes = parsed.notes || {};
+        }
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    // Return today's matching ID in YYYY-MM-DD, defaulting to Dec 17, 2026 if outside range
+    function getTargetTodayId() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const todayStr = `${yyyy}-${mm}-${dd}`;
+      const match = SCHEDULE_DATA.find(day => day.id === todayStr);
+      return match ? match.id : '2026-12-17';
+    }
+
+    // Show subtle toast message
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.firstElementChild.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 1800);
+    }
+
+    // ==============================
+    // 3. RENDERING
+    // ==============================
+    function updateOverallProgress() {
+      const totalTasks = SCHEDULE_DATA.reduce((sum, day) => sum + day.tasks.length, 0);
+      const doneTasks = SCHEDULE_DATA.reduce(
+        (sum, day) => sum + day.tasks.filter(t => !!state.checked[t.id]).length,
+        0
+      );
+      const percent = totalTasks === 0 ? 0 : Math.round((doneTasks / totalTasks) * 100);
+
+      document.getElementById('progressText').textContent = `${doneTasks} / ${totalTasks} tasks done`;
+      document.getElementById('progressPercent').textContent = `${percent}%`;
+      document.getElementById('progressBar').style.width = `${percent}%`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderDays() {
+      const container = document.getElementById('daysContainer');
+      const todayId = getTargetTodayId();
+
+      const filtered = SCHEDULE_DATA.filter(day =>
+        currentFilter === 'all' ? true : day.week === currentFilter
+      );
+
+      container.innerHTML = filtered.map(day => {
+        const dayDoneCount = day.tasks.filter(t => !!state.checked[t.id]).length;
+        const dayTotal = day.tasks.length;
+        const allDone = dayDoneCount === dayTotal;
+        const isToday = day.id === todayId;
+        const noteValue = state.notes[day.id] || '';
+
+        const badgesHtml = day.badges.map(badge => {
+          const cls = BADGE_CLASSES[badge] || 'bg-slate-100 text-slate-600 border-slate-200';
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${cls}">${escapeHtml(badge)}</span>`;
+        }).join('');
+
+        const tasksHtml = day.tasks.map(task => {
+          const isChecked = !!state.checked[task.id];
+          return `
+            <label class="flex items-start gap-3 py-2.5 px-2 -mx-2 rounded-xl cursor-pointer active:bg-slate-50 transition-colors select-none">
+              <input
+                type="checkbox"
+                class="task-checkbox sr-only"
+                data-task-id="${task.id}"
+                data-day-id="${day.id}"
+                ${isChecked ? 'checked' : ''}
+              />
+              <span class="custom-check mt-0.5 shrink-0 w-5 h-5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center transition-colors">
+                <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </span>
+              <span class="text-sm leading-snug transition-colors ${isChecked ? 'line-through text-slate-400' : 'text-slate-800'}">
+                ${escapeHtml(task.text)}
+              </span>
+            </label>
+          `;
+        }).join('');
+
+        return `
+          <article
+            id="card-${day.id}"
+            data-day-id="${day.id}"
+            class="day-card rounded-2xl bg-white border ${allDone ? 'border-emerald-300 bg-emerald-50/20' : isToday ? 'border-emerald-400' : 'border-slate-200'} p-4 shadow-sm transition-colors"
+          >
+            <!-- Card Header -->
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-semibold ${isToday ? 'text-emerald-700' : 'text-slate-500'}">
+                    ${escapeHtml(day.dateLabel)}
+                  </span>
+                  ${isToday ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">TODAY</span>' : ''}
+                </div>
+                <h2 class="mt-0.5 text-[15px] font-bold text-slate-900 leading-snug">
+                  ${escapeHtml(day.title)}
+                </h2>
+              </div>
+              <span class="day-counter shrink-0 text-[11px] font-bold px-2 py-1 rounded-lg ${allDone ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
+                ${dayDoneCount}/${dayTotal}
+              </span>
+            </div>
+
+            <!-- Focus Area Badges -->
+            <div class="mt-2.5 flex flex-wrap gap-1.5">
+              ${badgesHtml}
+            </div>
+
+            <!-- Tasks -->
+            <div class="mt-3 pt-2 border-t border-slate-100 divide-y divide-slate-100/80">
+              ${tasksHtml}
+            </div>
+
+            <!-- Quick Personal Note -->
+            <div class="mt-3 pt-2.5 border-t border-slate-100">
+              <textarea
+                rows="1"
+                data-note-day="${day.id}"
+                placeholder="Quick note (auto-saved)..."
+                class="note-input w-full text-xs text-slate-700 placeholder:text-slate-400 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-400 resize-none transition"
+              >${escapeHtml(noteValue)}</textarea>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      attachCardListeners();
+    }
+
+    function attachCardListeners() {
+      // Checkbox toggle
+      document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', (e) => {
+          const taskId = e.target.dataset.taskId;
+          const dayId = e.target.dataset.dayId;
+          state.checked[taskId] = e.target.checked;
+          saveState();
+
+          // Update task label styling immediately
+          const labelSpan = e.target.closest('label').querySelector('span:last-child');
+          if (e.target.checked) {
+            labelSpan.classList.add('line-through', 'text-slate-400');
+            labelSpan.classList.remove('text-slate-800');
+          } else {
+            labelSpan.classList.remove('line-through', 'text-slate-400');
+            labelSpan.classList.add('text-slate-800');
+          }
+
+          // Update day card counter and border
+          const dayObj = SCHEDULE_DATA.find(d => d.id === dayId);
+          const doneCount = dayObj.tasks.filter(t => !!state.checked[t.id]).length;
+          const totalCount = dayObj.tasks.length;
+          const allDone = doneCount === totalCount;
+          const card = document.getElementById(`card-${dayId}`);
+          const counter = card.querySelector('.day-counter');
+          counter.textContent = `${doneCount}/${totalCount}`;
+
+          if (allDone) {
+            counter.className = 'day-counter shrink-0 text-[11px] font-bold px-2 py-1 rounded-lg bg-emerald-100 text-emerald-700';
+            card.classList.add('border-emerald-300', 'bg-emerald-50/20');
+            card.classList.remove('border-slate-200');
+          } else {
+            counter.className = 'day-counter shrink-0 text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-100 text-slate-600';
+            card.classList.remove('border-emerald-300', 'bg-emerald-50/20');
+            if (dayId !== getTargetTodayId()) {
+              card.classList.add('border-slate-200');
+            }
+          }
+
+          updateOverallProgress();
+        });
+      });
+
+      // Auto-save note input & auto-grow height
+      document.querySelectorAll('.note-input').forEach(textarea => {
+        const autoGrow = () => {
+          textarea.style.height = 'auto';
+          textarea.style.height = `${textarea.scrollHeight}px`;
+        };
+        autoGrow();
+        textarea.addEventListener('input', (e) => {
+          const dayId = e.target.dataset.noteDay;
+          state.notes[dayId] = e.target.value;
+          saveState();
+          autoGrow();
+        });
+      });
+    }
+
+    // ==============================
+    // 4. FILTER TABS & JUMP TO TODAY
+    // ==============================
+    function setActiveTab(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.filter === filter) {
+          btn.className = 'tab-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors bg-slate-900 text-white';
+        } else {
+          btn.className = 'tab-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors bg-slate-100 text-slate-600 hover:bg-slate-200';
+        }
+      });
+      renderDays();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => setActiveTab(btn.dataset.filter));
+    });
+
+    document.getElementById('jumpToTodayBtn').addEventListener('click', () => {
+      const todayId = getTargetTodayId();
+      if (currentFilter !== 'all') {
+        const todayObj = SCHEDULE_DATA.find(d => d.id === todayId);
+        if (todayObj && todayObj.week !== currentFilter) {
+          setActiveTab('all');
+        }
+      }
+      requestAnimationFrame(() => {
+        const card = document.getElementById(`card-${todayId}`);
+        if (card) {
+          const headerOffset = 155;
+          const top = card.getBoundingClientRect().top + window.scrollY - headerOffset;
+          window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+          card.classList.remove('today-highlight');
+          void card.offsetWidth; // trigger reflow
+          card.classList.add('today-highlight');
+        }
+      });
+    });
+
+    // ==============================
+    // 5. RESET MODAL & TIP BANNER
+    // ==============================
+    const resetModal = document.getElementById('resetModal');
+
+    document.getElementById('resetOpenBtn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+
+    document.getElementById('resetCancelBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+
+    resetModal.addEventListener('click', (e) => {
+      if (e.target === resetModal) {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      }
+    });
+
+    document.getElementById('resetConfirmBtn').addEventListener('click', () => {
+      state = { checked: {}, notes: {} };
+      saveState();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderDays();
+      updateOverallProgress();
+      showToast('Progress reset');
+    });
+
+    // Dismiss iPhone tip banner
+    const tipBanner = document.getElementById('tipBanner');
+    try {
+      if (localStorage.getItem(TIP_DISMISSED_KEY) === '1') {
+        tipBanner.classList.add('hidden');
+      }
+    } catch (e) {}
+
+    document.getElementById('dismissTipBtn').addEventListener('click', () => {
+      tipBanner.classList.add('hidden');
+      try {
+        localStorage.setItem(TIP_DISMISSED_KEY, '1');
+      } catch (e) {}
+    });
+
+    // ==============================
+    // 6. INITIALIZE
+    // ==============================
+    loadState();
+    renderDays();
+    updateOverallProgress();
+  </script>
+</body>
+</html>
